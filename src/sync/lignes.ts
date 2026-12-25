@@ -73,8 +73,25 @@ export function tacheDepuisLigne(l: LigneTache, avancement: Record<string, Avanc
   return { ...l.donnees, id: l.id, avancement };
 }
 
+/** `etape` en base pour un soin de base désactivé : évite une colonne, donc une migration. */
+const ETAPE_DESACTIVE = -1;
+
 export function avancementDepuisLigne(l: LigneAvancement): Avancement {
-  return l.derniere_fois === null ? { etape: l.etape } : { etape: l.etape, derniereFois: Number(l.derniere_fois) };
+  const av: Avancement = { etape: Math.max(0, l.etape) };
+  if (l.derniere_fois !== null) av.derniereFois = Number(l.derniere_fois);
+  if (l.etape === ETAPE_DESACTIVE) av.desactive = true;
+  return av;
+}
+
+export function ligneDepuisAvancement(a: Avancement, foyerId: string, tacheId: string, cle: string, majLe: number): LigneAvancement {
+  return {
+    foyer_id: foyerId,
+    tache_id: tacheId,
+    cle,
+    etape: a.desactive ? ETAPE_DESACTIVE : a.etape,
+    derniere_fois: a.derniereFois ?? null,
+    maj_le: majLe,
+  };
 }
 
 export function assemblerFoyer(

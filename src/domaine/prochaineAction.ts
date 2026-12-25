@@ -29,7 +29,19 @@ export function avancementDe(tache: Tache, membreId: MembreId): Avancement {
   return tache.avancement[cleAvancement(tache, membreId)] ?? { etape: 0 };
 }
 
+/** Un soin de base : personnel, il n'est proposé qu'au membre qui l'a activé (ADR 0028). */
+export function estSoinDeBase(tache: Pick<Tache, 'domaine' | 'portee'>): boolean {
+  return tache.domaine === 'soins' && tache.portee.type === 'chacun';
+}
+
+/** Activé = le membre a une ligne d'avancement à lui, qu'il n'a pas désactivée. */
+export function soinActif(tache: Tache, membreId: MembreId): boolean {
+  const av = tache.avancement[membreId];
+  return av !== undefined && !av.desactive;
+}
+
 export function concerne(tache: Tache, membreId: MembreId): boolean {
+  if (estSoinDeBase(tache)) return soinActif(tache, membreId);
   return tache.portee.type !== 'membre' || tache.portee.membreId === membreId;
 }
 

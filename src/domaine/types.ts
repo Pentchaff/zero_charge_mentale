@@ -46,6 +46,8 @@ export interface Avancement {
   derniereFois?: number;
   /** Index de la prochaine micro-étape à proposer. */
   etape: number;
+  /** Soin de base que le membre a désactivé pour lui-même (ADR 0028). */
+  desactive?: boolean;
 }
 
 export interface Tache {
@@ -63,6 +65,8 @@ export interface Tache {
   microEtapes: MicroEtape[];
   /** Écartée (« Je ne fais jamais ça ») : n'est plus jamais proposée. */
   ecartee: boolean;
+  /** L'aidant l'a déjà passée en revue : le tri ne la repropose pas. */
+  triee?: boolean;
   avancement: Record<string, Avancement>;
   /** Vient du foyer type (pour savoir qu'une traduction japonaise existe). */
   origine: 'foyerType' | 'foyer';

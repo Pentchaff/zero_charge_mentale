@@ -17,6 +17,7 @@ import {
   assemblerFoyer,
   avancementDepuisLigne,
   differences,
+  ligneDepuisAvancement,
   ligneDepuisTache,
   membreDepuisLigne,
   tacheDepuisLigne,
@@ -211,14 +212,7 @@ export class BackendSupabase implements Backend {
       if (a.cle !== 'commun' && a.cle !== this.membreId) continue;
       const cle = `a:${a.tacheId}:${a.cle}`;
       this.ecritures.set(cle, maintenant);
-      const ligne: LigneAvancement = {
-        foyer_id: foyerId,
-        tache_id: a.tacheId,
-        cle: a.cle,
-        etape: a.avancement.etape,
-        derniere_fois: a.avancement.derniereFois ?? null,
-        maj_le: maintenant,
-      };
+      const ligne = ligneDepuisAvancement(a.avancement, foyerId, a.tacheId, a.cle, maintenant);
       this.file.set(cle, { type: 'upsert', table: 'avancements', ligne: { ...ligne }, conflit: 'foyer_id,tache_id,cle' });
     }
     ecrireFile(this.file);

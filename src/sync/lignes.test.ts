@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AVATAR_PAR_DEFAUT } from '../domaine/avatar';
 import { creerFoyer, marquerFait, modifierMembre } from '../domaine/foyer';
 import type { Membre } from '../domaine/types';
-import { assemblerFoyer, differences, estVide, ligneDepuisMembre, ligneDepuisTache } from './lignes';
+import { assemblerFoyer, avancementDepuisLigne, differences, estVide, ligneDepuisAvancement, ligneDepuisMembre, ligneDepuisTache } from './lignes';
 
 const membre: Membre = { id: 'u1', prenom: 'A', langue: 'fr', estAidant: true, avatar: AVATAR_PAR_DEFAUT, nomRikki: 'Rikki' };
 
@@ -42,5 +42,13 @@ describe('assemblerFoyer', () => {
     expect(r.codeInvitation).toBe('ABCD1234');
     expect(r.taches[0].avancement).toEqual({ u1: { etape: 0, derniereFois: 42 } });
     expect(r.membres[0].avatar.version).toBe(2);
+  });
+});
+
+describe('avancement', () => {
+  it('survit à un aller-retour en base, soin désactivé compris', () => {
+    for (const av of [{ etape: 0 }, { etape: 2, derniereFois: 42 }, { etape: 0, derniereFois: 42, desactive: true }]) {
+      expect(avancementDepuisLigne(ligneDepuisAvancement(av, 'f1', 't1', 'u1', 0))).toEqual(av);
+    }
   });
 });

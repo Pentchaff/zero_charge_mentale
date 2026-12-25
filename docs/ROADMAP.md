@@ -22,13 +22,15 @@ Mettre en service la notification des émotes ([ADR 0025](adr/0025-emotes-en-att
 
 ### 2. Adapter les tâches au foyer est trop laborieux
 
-Aujourd'hui, l'aidant ouvre un formulaire par tâche. Lui proposer un **tri** : une tâche à la fois, « On garde » ou « Jamais chez nous », puis la fréquence et « pour qui » en un toucher. On peut s'arrêter et reprendre. Le formulaire complet reste pour les cas fins.
+*Codé, à publier puis à essayer à deux.*
+
+L'aidant devait ouvrir un formulaire par tâche. Lui proposer un **tri** : une tâche à la fois, « On garde » ou « Jamais chez nous », puis la fréquence et « pour qui » en un toucher. On peut s'arrêter et reprendre. Le formulaire complet reste pour les cas fins.
 
 Les soins de base sortent du tri : ils sont désactivés par défaut et chaque membre active les siens ([ADR 0028](adr/0028-soins-de-base-au-choix.md)).
 
 **Fini quand** : l'aidant adapte tout le foyer type en cinq minutes environ.
 
-**À trancher en le réalisant** : le sort des soins de base déjà actifs dans notre foyer.
+**Dans notre foyer** : un soin de base qu'un membre a déjà fait reste actif pour lui ; les autres sont désactivés. Tout se change dans l'onglet Tâches.
 
 ### 3. Les tâches arrivent au mauvais moment
 

@@ -930,6 +930,47 @@ textarea.saisie {
   font-size: 0.85rem;
 }
 
+.ligne-soin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--ombre);
+}
+
+.ligne-soin .case {
+  flex: 1;
+}
+
+.tri-avance {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--doux);
+  overflow: hidden;
+  margin: 4px 0 14px;
+}
+
+.tri-avance span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.tri-etapes {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+  margin: 0 0 14px;
+  padding-left: 1.2em;
+}
+
+.tri-choix .bouton {
+  flex: 1;
+}
+
 .ligne-ecartee {
   display: flex;
   justify-content: space-between;

@@ -40,7 +40,7 @@ const chacun: Portee = { type: 'chacun' };
 
 export function creerFoyerType(): Tache[] {
   return [
-    // Soins de base : personnels, chacun pour soi.
+    // Soins de base : chacun pour soi, et proposés seulement au membre qui les active (ADR 0028).
     tache('eau', ["Boire un verre d'eau", '水を一杯飲む'], 'soins', 'cuisine', 'quotidienne', [
       ['leger', "Remplir un verre d'eau et le boire", 'コップに水を入れて飲む'],
     ], { portee: chacun }),

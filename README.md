@@ -9,6 +9,7 @@ Le produit est défini par un interrogatoire (« grilling ») documenté dans le
 - [docs/brief.md](docs/brief.md) : le brief initial
 - [GLOSSARY.md](GLOSSARY.md) : le vocabulaire du domaine, utilisé tel quel dans le code
 - [docs/adr/](docs/adr/) : les décisions d'architecture
+- [docs/ROADMAP.md](docs/ROADMAP.md) : ce qui vient ensuite, et pourquoi
 - [.claude/skills/](.claude/skills/) : skills Claude Code utilisés pour le cadrage
 
 ## La v0

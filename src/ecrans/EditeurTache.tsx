@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { nouvelId } from '../domaine/foyer';
+import { estSoinDeBase } from '../domaine/prochaineAction';
 import type { DomaineId, Effort, Frequence, Langue, MicroEtape, PieceId, Portee, Tache, Texte } from '../domaine/types';
 import { useFoyer } from '../etat/contexte';
 import { autreLangue, type Cle } from '../i18n';
@@ -100,7 +101,11 @@ export function EditeurTache({ tache, estNouvelle, onEnregistrer, onAnnuler }: P
   const traduction = t('tache.traduction');
 
   // « Pour qui ? » : pot commun, chacun pour soi, ou un membre précis (ADR 0016).
-  const optionsPortee = ['commun', 'chacun', ...foyer.membres.map((m) => `membre:${m.id}`)];
+  // Un soin de base ne s'impose pas à l'autre : chacun pour soi, ou seulement moi (ADR 0028).
+  const optionsPortee =
+    brouillon.domaine === 'soins'
+      ? ['chacun', `membre:${membre.id}`]
+      : ['commun', 'chacun', ...foyer.membres.map((m) => `membre:${m.id}`)];
   const porteeActuelle =
     brouillon.portee.type === 'membre' ? `membre:${brouillon.portee.membreId}` : brouillon.portee.type;
   const choisirPortee = (v: string) => {
@@ -108,6 +113,11 @@ export function EditeurTache({ tache, estNouvelle, onEnregistrer, onAnnuler }: P
       ? { type: 'membre', membreId: v.slice('membre:'.length) }
       : { type: v as 'commun' | 'chacun' };
     maj({ portee });
+  };
+  const choisirDomaine = (domaine: DomaineId) => {
+    const { portee } = brouillon;
+    const permise = domaine !== 'soins' || portee.type === 'chacun' || (portee.type === 'membre' && portee.membreId === membre.id);
+    maj({ domaine, portee: permise ? portee : { type: 'chacun' } });
   };
   const libellePortee = (v: string) => {
     if (v === 'commun') return t('tache.commun');
@@ -145,7 +155,7 @@ export function EditeurTache({ tache, estNouvelle, onEnregistrer, onAnnuler }: P
       />
 
       <Champ etiquette={t('tache.domaine')}>
-        <Puces options={DOMAINES} valeur={brouillon.domaine} onChange={(domaine) => maj({ domaine })} libelle={(d) => t(`domaine.${d}` as Cle)} />
+        <Puces options={DOMAINES} valeur={brouillon.domaine} onChange={choisirDomaine} libelle={(d) => t(`domaine.${d}` as Cle)} />
       </Champ>
 
       <Champ etiquette={t('tache.piece')}>
@@ -278,7 +288,7 @@ export function EditeurTache({ tache, estNouvelle, onEnregistrer, onAnnuler }: P
         </button>
       </div>
 
-      {!estNouvelle && !brouillon.ecartee && (
+      {!estNouvelle && !brouillon.ecartee && !estSoinDeBase(brouillon) && (
         <button type="button" className="bouton-lien bouton-lien--discret" onClick={() => enregistrer(true)}>
           {t('tache.ecarter')}
         </button>

@@ -30,6 +30,18 @@ _Avoid_ : catégorie, thème
 Une tâche que chaque membre fait pour lui-même (se brosser les dents, manger). Son avancement est suivi par membre et n'est jamais montré (ADR 0021).
 _Avoid_ : tâche individuelle, habitude, routine
 
+**Soin de base** :
+Une tâche personnelle qui touche au corps (boire, manger, se laver, s'habiller). Désactivée par défaut, activée par chaque membre pour lui-même (ADR 0028).
+_Avoid_ : hygiène, routine, habitude
+
+**Moment** :
+La partie de la journée où une tâche peut être proposée : matin, après-midi ou soir. Facultatif (ADR 0029).
+_Avoid_ : heure, horaire, créneau, échéance
+
+**Enchaînement** :
+Le lien entre deux tâches dont l'une n'a de sens qu'après l'autre (lancer une machine, puis étendre le linge).
+_Avoid_ : dépendance, prérequis, routine
+
 **Foyer type** :
 L'ensemble de tâches pré-remplies avec lequel l'app démarre, avant tout ajustement par le foyer.
 _Avoid_ : template, configuration par défaut, modèle
@@ -47,6 +59,10 @@ _Avoid_ : reporter, ignorer, en retard
 **Écarter** :
 La réponse « Je ne fais jamais ça » : la tâche quitte le foyer pour de bon.
 _Avoid_ : supprimer, archiver
+
+**Tri** :
+Le passage en revue des tâches par l'aidant, une par une, pour adapter le foyer type à son foyer.
+_Avoid_ : configuration, paramétrage, questionnaire
 
 ## Couple et partage
 
@@ -85,7 +101,7 @@ Un geste affectueux qu'un membre envoie au compagnon de l'autre : câlin, bisou,
 _Avoid_ : cadeau, action, message, notification
 
 **Micro-étape** :
-Un geste concret et faisable en quelques minutes, qui fait partie d'une tâche plus grosse. « Nettoyer la salle de bain » n'est pas une micro-étape. « Passer un coup de produit à vitre sur le miroir » en est une. L'app propose les micro-étapes une par une, jamais la tâche entière.
+Un geste concret et faisable en quelques minutes, qui fait partie d'une tâche plus grosse. « Nettoyer la salle de bain » n'est pas une micro-étape. « Passer un coup de produit à vitre sur le miroir » en est une. Par défaut, l'app les propose une par une (« pas à pas ») ; le foyer peut choisir qu'une tâche soit proposée « en une fois » (ADR 0030).
 _Avoid_ : sous-tâche, étape, action, step
 
 **Rappel** :

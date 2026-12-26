@@ -9,3 +9,5 @@ Quand l'énergie est 🔋 ou ⚡, l'app choisit la prochaine action dans le pot 
 Si la tâche ne convient pas, « Pas maintenant » en donne une autre. C'est le membre qui affine, pas le code. Pas d'algorithme sophistiqué, pas de machine learning.
 
 Chaque tâche a une fréquence (quotidienne, hebdomadaire, mensuelle) et un jour d'échéance optionnel.
+
+Complété par l'ADR 0029 : moment et enchaînement.

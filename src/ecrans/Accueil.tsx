@@ -9,8 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { activiteSelonHeure, momentSelonHeure, type ActiviteRikki } from '../compagnon/cycleDeVie';
 import { parole } from '../compagnon/gemini';
 import type { Situation } from '../compagnon/phrases';
-import { ecarterTache, marquerFait, remettreTache } from '../domaine/foyer';
-import { candidates } from '../domaine/prochaineAction';
+import { ecarterTache, marquerFait, reglerSoin, remettreTache } from '../domaine/foyer';
+import { candidates, estSoinDeBase } from '../domaine/prochaineAction';
 import { accessoiresRikki, decorationsDebloquees, nouvellesRecompenses, tailleRikki } from '../domaine/progression';
 import type { Energie, Membre, PieceId, TypeEmote } from '../domaine/types';
 import { useFoyer } from '../etat/contexte';
@@ -269,13 +269,15 @@ export function Accueil() {
   const jamais = () => {
     if (!action) return;
     const id = action.tache.id;
-    modifierFoyer((f) => ecarterTache(f, id));
+    // Un soin de base ne quitte que ce membre, pas le foyer (ADR 0028).
+    const soin = estSoinDeBase(action.tache);
+    modifierFoyer((f) => (soin ? reglerSoin(f, id, membre.id, false) : ecarterTache(f, id)));
     dire('ecartee');
     setAnnonce({
       id: Date.now(),
       texte: t('action.ecartee'),
       duree: 6000,
-      action: { libelle: t('commun.annuler'), faire: () => modifierFoyer((f) => remettreTache(f, id)) },
+      action: { libelle: t('commun.annuler'), faire: () => modifierFoyer((f) => (soin ? reglerSoin(f, id, membre.id, true) : remettreTache(f, id))) },
     });
   };
 

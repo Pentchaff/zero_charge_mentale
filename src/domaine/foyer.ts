@@ -2,8 +2,19 @@
 // foyer, ce qui les rend testables et prêtes pour une synchro (ADR 0007).
 
 import { creerFoyerType } from './foyerType';
-import { avancementDe, cleAvancement } from './prochaineAction';
-import type { Foyer, MaisonConfig, Membre, MembreId, Tache, TacheId } from './types';
+import { avancementDe, cleAvancement, estSoinDeBase } from './prochaineAction';
+import type {
+  Avancement,
+  DomaineId,
+  Foyer,
+  Frequence,
+  MaisonConfig,
+  Membre,
+  MembreId,
+  Portee,
+  Tache,
+  TacheId,
+} from './types';
 
 export function nouvelId(prefixe: string): string {
   const alea =
@@ -84,6 +95,51 @@ export function ecarterTache(foyer: Foyer, id: TacheId): Foyer {
 /** L'aidant remet une tâche écartée dans le foyer, depuis l'éditeur de tâches. */
 export function remettreTache(foyer: Foyer, id: TacheId): Foyer {
   return remplacerTache(foyer, id, (t) => ({ ...t, ecartee: false }));
+}
+
+/**
+ * Un membre active ou désactive un soin de base, pour lui seul (ADR 0028).
+ * C'est rangé avec son avancement, que l'autre membre ne peut pas lire.
+ */
+export function reglerSoin(foyer: Foyer, id: TacheId, membreId: MembreId, actif: boolean): Foyer {
+  return remplacerTache(foyer, id, (t) => {
+    const { derniereFois } = t.avancement[membreId] ?? {};
+    const av: Avancement = { etape: 0 };
+    if (derniereFois !== undefined) av.derniereFois = derniereFois;
+    if (!actif) av.desactive = true;
+    return { ...t, avancement: { ...t.avancement, [membreId]: av } };
+  });
+}
+
+const ORDRE_DOMAINES: readonly DomaineId[] = ['logement', 'linge', 'repas', 'soins'];
+
+/**
+ * Les tâches à passer en revue par l'aidant : celles du foyer type, sans les
+ * soins de base, qui ne regardent que chaque membre (ADR 0028).
+ * `toutes` : reprendre aussi celles déjà triées ou écartées.
+ */
+export function tachesATrier(foyer: Foyer, toutes = false): Tache[] {
+  return foyer.taches
+    .filter((t) => t.origine === 'foyerType' && !estSoinDeBase(t) && (toutes || (!t.triee && !t.ecartee)))
+    .sort((a, b) => ORDRE_DOMAINES.indexOf(a.domaine) - ORDRE_DOMAINES.indexOf(b.domaine));
+}
+
+export type ReponseTri = { garder: false } | { garder: true; frequence: Frequence; portee: Portee };
+
+/** La réponse de l'aidant pour une tâche du tri. Le jour d'échéance ne survit pas à un changement de fréquence. */
+export function trierTache(foyer: Foyer, id: TacheId, reponse: ReponseTri): Foyer {
+  return remplacerTache(foyer, id, (t) => {
+    if (!reponse.garder) return { ...t, ecartee: true, triee: true };
+    const { frequence, portee } = reponse;
+    return {
+      ...t,
+      frequence,
+      portee,
+      jourEcheance: frequence === t.frequence ? t.jourEcheance : undefined,
+      ecartee: false,
+      triee: true,
+    };
+  });
 }
 
 /**

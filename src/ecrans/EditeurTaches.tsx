@@ -1,13 +1,16 @@
-// Éditeur de tâches, pour l'aidant (ADR 0014, ADR 0016). C'est le seul
-// endroit de l'app où les tâches apparaissent en liste : le membre qui
+// Éditeur de tâches, pour l'aidant (ADR 0014, ADR 0016), et choix de ses
+// propres soins de base par chaque membre (ADR 0028). C'est le seul endroit
+// de l'app où les tâches apparaissent en liste : le membre qui
 // utilise l'app au quotidien ne voit qu'une prochaine action à la fois.
 
 import { useState } from 'react';
-import { enregistrerTache, remettreTache, tacheVierge } from '../domaine/foyer';
+import { enregistrerTache, reglerSoin, remettreTache, tachesATrier, tacheVierge } from '../domaine/foyer';
+import { estSoinDeBase, soinActif } from '../domaine/prochaineAction';
 import type { DomaineId, Tache } from '../domaine/types';
 import { useFoyer } from '../etat/contexte';
 import { texteDans, type Cle } from '../i18n';
 import { EditeurTache } from './EditeurTache';
+import { TriTaches } from './TriTaches';
 
 const DOMAINES: DomaineId[] = ['logement', 'linge', 'repas', 'soins'];
 const ICONES: Record<DomaineId, string> = { logement: '🏠', linge: '🧺', repas: '🍙', soins: '🫧' };
@@ -15,7 +18,10 @@ const ICONES: Record<DomaineId, string> = { logement: '🏠', linge: '🧺', rep
 export function EditeurTaches() {
   const { foyer, membre, t, langue, modifierFoyer } = useFoyer();
   const [enCours, setEnCours] = useState<Tache | null>(null);
+  const [tri, setTri] = useState(false);
   const [voirEcartees, setVoirEcartees] = useState(false);
+
+  if (tri) return <TriTaches onFin={() => setTri(false)} />;
 
   if (enCours) {
     return (
@@ -23,7 +29,12 @@ export function EditeurTaches() {
         tache={enCours}
         estNouvelle={!foyer.taches.some((x) => x.id === enCours.id)}
         onEnregistrer={(tache) => {
-          modifierFoyer((f) => enregistrerTache(f, tache));
+          // Un soin de base tout juste créé est activé pour qui l'a créé, et lui seul.
+          const nouveauSoin = estSoinDeBase(tache) && !foyer.taches.some((x) => x.id === tache.id && estSoinDeBase(x));
+          modifierFoyer((f) => {
+            const suivant = enregistrerTache(f, { ...tache, triee: true });
+            return nouveauSoin ? reglerSoin(suivant, tache.id, membre.id, true) : suivant;
+          });
           setEnCours(null);
         }}
         onAnnuler={() => setEnCours(null)}
@@ -31,7 +42,9 @@ export function EditeurTaches() {
     );
   }
 
-  const actives = foyer.taches.filter((x) => !x.ecartee);
+  const actives = foyer.taches.filter((x) => !x.ecartee && !estSoinDeBase(x));
+  const soins = foyer.taches.filter((x) => !x.ecartee && estSoinDeBase(x));
+  const resteATrier = tachesATrier(foyer).length > 0;
   const ecartees = foyer.taches.filter((x) => x.ecartee);
 
   const resume = (x: Tache) => {
@@ -53,7 +66,17 @@ export function EditeurTaches() {
       <h1>{t('taches.titre')}</h1>
       <p className="intro">{t('taches.intro')}</p>
 
-      <button type="button" className="bouton bouton--principal bouton--large" onClick={() => setEnCours(membre.estAidant ? tacheVierge() : { ...tacheVierge(), portee: { type: 'membre', membreId: membre.id } })}>
+      {membre.estAidant && resteATrier && (
+        <section className="carte">
+          <h2>{t('tri.inviter')}</h2>
+          <p className="champ-aide">{t('tri.inviterAide')}</p>
+          <button type="button" className="bouton bouton--principal bouton--large" onClick={() => setTri(true)}>
+            {t('tri.commencer')}
+          </button>
+        </section>
+      )}
+
+      <button type="button" className={`bouton ${membre.estAidant && resteATrier ? 'bouton--doux' : 'bouton--principal'} bouton--large`} onClick={() => setEnCours(membre.estAidant ? tacheVierge() : { ...tacheVierge(), portee: { type: 'membre', membreId: membre.id } })}>
         ＋ {t('taches.nouvelle')}
       </button>
 
@@ -78,6 +101,44 @@ export function EditeurTaches() {
           </section>
         );
       })}
+
+      {soins.length > 0 && (
+        <section className="groupe-taches">
+          <h2>
+            <span aria-hidden="true">{ICONES.soins}</span> {t('taches.mesSoins')}
+          </h2>
+          <p className="champ-aide">{t('taches.mesSoinsAide')}</p>
+          <ul className="liste-taches">
+            {soins.map((x) => {
+              const nom = texteDans(x.nom, langue);
+              return (
+                <li key={x.id} className="ligne-soin">
+                  <label className="case">
+                    <input
+                      type="checkbox"
+                      checked={soinActif(x, membre.id)}
+                      onChange={(e) => {
+                        const actif = e.target.checked;
+                        modifierFoyer((f) => reglerSoin(f, x.id, membre.id, actif));
+                      }}
+                    />
+                    <span>{nom}</span>
+                  </label>
+                  <button type="button" className="icone" aria-label={t('taches.modifier', { nom })} onClick={() => setEnCours(x)}>
+                    ✏️
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {membre.estAidant && !resteATrier && tachesATrier(foyer, true).length > 0 && (
+        <button type="button" className="bouton-lien" onClick={() => setTri(true)}>
+          {t('tri.refaire')}
+        </button>
+      )}
 
       {ecartees.length > 0 && (
         <section className="groupe-taches groupe-taches--ecartees">

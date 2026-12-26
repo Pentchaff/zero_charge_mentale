@@ -9,6 +9,7 @@ Le produit est défini par un interrogatoire (« grilling ») documenté dans le
 - [docs/brief.md](docs/brief.md) : le brief initial
 - [GLOSSARY.md](GLOSSARY.md) : le vocabulaire du domaine, utilisé tel quel dans le code
 - [docs/adr/](docs/adr/) : les décisions d'architecture
+- [docs/ROADMAP.md](docs/ROADMAP.md) : ce qui vient ensuite, et pourquoi
 - [.claude/skills/](.claude/skills/) : skills Claude Code utilisés pour le cadrage
 
 ## La v0
@@ -22,6 +23,8 @@ PWA (React + TypeScript + Vite) publiée sur GitHub Pages, données partagées v
 - **Une maison vivante** : l'avatar marche d'un coin à l'autre et enchaîne des activités selon la pièce et l'heure (lire sur le canapé, cuisiner des crêpes, prendre un bain, dormir, arroser la plante, danser…), Rikki sur ses talons. Quand une micro-étape est proposée, il attend à son poste ; sur « Fait », il la mime (vaisselle, balai, linge, brosse à dents) avant de sauter de joie.
 - **Éditeur d'avatar** style Mii : 8 visages, 20 coiffures, 13 yeux, 10 sourcils, 8 nez, 13 bouches, moustaches, barbes, lunettes, couvre-chefs, tenues, et des curseurs de taille, inclinaison, écart et hauteur pour les yeux, les sourcils, le nez et la bouche, plus la silhouette.
 - **Éditeur de tâches**, pour tous les membres : nom bilingue, domaine, pièce, fréquence, jour d'échéance, pour qui (tout le foyer, chacun pour soi, seulement moi, seulement l'autre), micro-étapes ordonnées avec effort et aide-mémoire.
+- **Tri des tâches**, pour l'aidant : le foyer type passé en revue une tâche à la fois (« On garde » / « Jamais chez nous », fréquence, pour qui), avec reprise là où l'on s'est arrêté.
+- **Soins de base au choix** : désactivés par défaut, chaque membre active les siens, sans que l'autre le voie ([ADR 0028](docs/adr/0028-soins-de-base-au-choix.md)).
 - **Rappels personnels** : invisibles pour l'autre, affichés dans l'app à l'heure dite, et en notification si on l'active.
 - **Réglages** : prénom, langue, nom de Rikki, notifications, code d'invitation, pièces et couleur de la maison, clé Gemini facultative pour la voix de Rikki, sauvegarde JSON.
 - Interface en français et en japonais, choisie par membre.
@@ -41,7 +44,7 @@ src/
   compagnon/   cycle de vie de Rikki, phrases hors-ligne, client Gemini
   ui/          SVG de l'avatar (poses, objets), de Rikki et de la maison isométrique, mise en scène
                (activités, marche, émotes : ui/maison/scene.ts, testée), petits composants
-  ecrans/      Onboarding, Accueil, EditeurAvatar, EditeurTaches, EditeurTache, EditeurRappels, Reglages
+  ecrans/      Onboarding, Accueil, EditeurAvatar, EditeurTaches, EditeurTache, TriTaches, EditeurRappels, Reglages
 supabase/
   migrations/  schéma, règles de sécurité (RLS) et fonctions SQL
   functions/   fonction Edge rikki-push (notifications Web Push)

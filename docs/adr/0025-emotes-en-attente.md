@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Une émote attend l'autre membre, et peut le prévenir s'il l'a demandé
